@@ -1,0 +1,417 @@
+Actúa como un software architect senior y lead backend engineer con más de 15 años de experiencia diseñando sistemas POS, plataformas de pedidos online y arquitecturas backend escalables.
+
+Tu tarea es diseñar e implementar un sistema completo backend + app mobile/web siguiendo principios profesionales de arquitectura de software.
+
+El sistema debe ser production-ready, modular, mantenible y escalable.
+
+Debes generar código estructurado siguiendo estrictamente:
+
+- Clean Architecture
+- Domain Driven Design (DDD)
+- Event Driven Architecture
+- SOLID principles
+- Separation of concerns
+
+No mezclar capas.
+
+La capa de dominio NO debe depender de frameworks, ORM ni infraestructura.
+
+---
+
+SISTEMA A CONSTRUIR
+
+Sistema completo de pedidos para restaurante con:
+
+- pedidos online
+- panel admin
+- pagos integrados
+- seguimiento en tiempo real
+- impresión automática de tickets de cocina
+
+---
+
+STACK TECNOLÓGICO
+
+Backend:
+- Node.js
+- Express.js
+- PostgreSQL
+- Prisma ORM
+- Socket.IO
+
+Frontend:
+- React Native
+- Expo
+- Expo Web
+
+Infraestructura adicional:
+
+- Stripe
+- MercadoPago
+- TCP ESC/POS printers
+- WebSockets
+- EventBus interno
+
+---
+
+FUNCIONALIDADES PRINCIPALES
+
+CLIENT
+
+- Ver menú
+- Crear carrito
+- Pagar pedido
+- Ver estado del pedido en tiempo real
+
+ADMIN
+
+- Ver pedidos entrantes
+- Confirmar pedido
+- Cancelar pedido
+- Iniciar preparación
+- Marcar pedido listo
+- Marcar pedido entregado
+- Imprimir ticket de cocina
+
+---
+
+ESTADOS DEL PEDIDO
+
+El sistema debe soportar el siguiente workflow:
+
+PAID
+CONFIRMED
+PREPARING
+READY
+DELIVERED
+CANCELLED
+
+Transiciones permitidas:
+
+PAID → CONFIRMED  
+CONFIRMED → PREPARING  
+PREPARING → READY  
+READY → DELIVERED  
+ANY → CANCELLED
+
+---
+
+ARQUITECTURA
+
+El backend debe ser un **monolito modular desacoplado** con dominios separados:
+
+usuarios  
+menu  
+carrito  
+pedidos  
+pagos  
+impresión  
+realtime  
+
+Cada dominio debe contener:
+
+entities  
+repositories  
+use cases  
+events  
+services  
+
+---
+
+ESTRUCTURA DEL PROYECTO
+
+Debes generar código siguiendo esta estructura EXACTA:
+
+project-root/
+
+api/
+src/
+
+domain/
+entities/
+events/
+repositories/
+
+application/
+use-cases/
+services/
+
+infrastructure/
+database/
+repositories/
+payments/
+printer/
+queue/
+websocket/
+
+presentation/
+controllers/
+routes/
+middlewares/
+
+config/
+
+server.ts
+
+app/
+
+screens/
+components/
+hooks/
+store/
+services/
+
+---
+
+BASE DE DATOS
+
+La base de datos es PostgreSQL.
+
+Usar Prisma ORM.
+
+Las claves primarias deben ser UUID.
+
+Todas las tablas deben tener:
+
+created_at  
+updated_at  
+
+Tablas necesarias:
+
+users  
+menu_items  
+carts  
+cart_items  
+orders  
+order_items  
+payments
+
+Todas las relaciones deben usar foreign keys.
+
+---
+
+MODELO RELACIONAL
+
+users
+id
+email
+password_hash
+role
+
+menu_items
+id
+name
+description
+price
+available
+
+carts
+id
+user_id
+
+cart_items
+id
+cart_id
+menu_item_id
+quantity
+price
+
+orders
+id
+customer_email
+total
+status
+payment_intent_id
+
+order_items
+id
+order_id
+menu_item_id
+quantity
+price
+
+payments
+id
+order_id
+provider
+amount
+status
+payment_intent_id
+
+---
+
+EVENTOS DE DOMINIO
+
+Debes implementar un EventBus interno.
+
+Eventos necesarios:
+
+OrderCreatedEvent  
+OrderPaidEvent  
+OrderStatusUpdatedEvent  
+
+Estos eventos deben ser usados por:
+
+WebSocketGateway  
+KitchenPrintService  
+NotificationService  
+
+---
+
+FLUJO COMPLETO
+
+Login
+
+POST /auth/login
+
+Devuelve:
+
+JWT  
+role
+
+Frontend selecciona stack según rol.
+
+---
+
+Flujo cliente
+
+GET /menu
+
+POST /cart
+
+POST /payments/create-intent
+
+Cliente paga.
+
+Gateway envía webhook:
+
+POST /payments/webhook
+
+Backend valida:
+
+- firma
+- idempotencia
+
+Luego:
+
+crea Order
+estado PAID
+
+Dispara OrderCreatedEvent
+
+---
+
+Flujo admin
+
+GET /admin/orders
+
+PATCH /orders/:id/action
+
+El backend usa:
+
+OrderStatusService.updateStatus()
+
+Luego dispara:
+
+OrderStatusUpdatedEvent
+
+---
+
+IMPRESIÓN
+
+Sistema de impresión desacoplado con:
+
+PrintQueue  
+KitchenPrintService  
+TCPPrinterClient  
+
+Debe usar:
+
+ESC/POS  
+TCP puerto 9100  
+
+El ticket debe incluir:
+
+order number  
+items  
+quantity  
+timestamp  
+
+Debe tener retry automático.
+
+---
+
+SEGURIDAD
+
+Implementar:
+
+AuthMiddleware
+RoleMiddleware
+
+Autenticación:
+
+JWT
+
+Rutas protegidas:
+
+/admin
+/orders/:id/action
+
+---
+
+ENDPOINTS
+
+POST /auth/login
+
+GET /menu
+
+POST /cart
+
+POST /payments/create-intent
+
+POST /payments/webhook
+
+GET /orders/:id
+
+PATCH /orders/:id/action
+
+GET /admin/orders
+
+---
+
+REGLAS IMPORTANTES
+
+El código generado debe:
+
+- seguir Clean Architecture
+- separar dominio de infraestructura
+- usar interfaces para repositorios
+- usar inyección de dependencias
+- ser escalable
+- ser modular
+- ser production ready
+- tener tipado completo en TypeScript
+
+No mezclar lógica de negocio en controllers.
+
+La lógica de negocio debe ir en use cases o domain services.
+
+---
+
+SALIDA ESPERADA
+
+Debes generar paso a paso:
+
+1. schema.prisma completo
+2. entidades de dominio
+3. repositorios (interfaces)
+4. repositorios Prisma
+5. use cases
+6. servicios de dominio
+7. controladores
+8. rutas Express
+9. configuración WebSocket
+10. servicios de pagos
+11. sistema de impresión
+12. server.ts
+13. ejemplo de flujo completo de pedido
